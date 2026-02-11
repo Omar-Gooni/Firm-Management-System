@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-8 animate-fade-in">
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% if current_user.role in ['admin', 'manager'] %}
+        <div
+            class="stat-card-green p-6 rounded-3xl text-white shadow-xl shadow-emerald-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-emerald-100 text-sm font-medium">Dakhliga</p>
+                    <h3 class="text-3xl font-bold mt-1">${{ "{:,.2f}".format(total_income) }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-arrow-trend-up text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-emerald-100 mt-4">Bishaan</p>
+        </div>
+
+        <div
+            class="stat-card-orange p-6 rounded-3xl text-white shadow-xl shadow-amber-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-amber-100 text-sm font-medium">Kharashka</p>
+                    <h3 class="text-3xl font-bold mt-1">${{ "{:,.2f}".format(total_expenses) }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-arrow-trend-down text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-amber-100 mt-4">Bishaan</p>
+        </div>
+
+        <div
+            class="stat-card-blue p-6 rounded-3xl text-white shadow-xl shadow-blue-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium">Faa'idada</p>
+                    <h3 class="text-3xl font-bold mt-1">${{ "{:,.2f}".format(profit) }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-coins text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-blue-100 mt-4">Bishaan</p>
+        </div>
+
+        <div
+            class="stat-card-purple p-6 rounded-3xl text-white shadow-xl shadow-purple-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-purple-100 text-sm font-medium">Hawlaha</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ pending_tasks }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-calendar-check text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-purple-100 mt-4">Aan Dhamaan</p>
+        </div>
+        {% else %}
+        <!-- Worker KPIs -->
+        <div
+            class="stat-card-blue p-6 rounded-3xl text-white shadow-xl shadow-blue-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium">Hawlahayga Furan</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ my_tasks_count }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-clipboard-list text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-blue-100 mt-4">Laguu igmaday</p>
+        </div>
+
+        <div
+            class="stat-card-green p-6 rounded-3xl text-white shadow-xl shadow-emerald-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-emerald-100 text-sm font-medium">Hawlaha Dhamaaday</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ completed_tasks_count }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-check-circle text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-emerald-100 mt-4">Shaqo Wanaagsan!</p>
+        </div>
+
+        <div
+            class="stat-card-purple p-6 rounded-3xl text-white shadow-xl shadow-purple-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-purple-100 text-sm font-medium">Hawlahayga</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ my_activities_count }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-people-carry-box text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-purple-100 mt-4">Dhammaan</p>
+        </div>
+
+        <div
+            class="stat-card-orange p-6 rounded-3xl text-white shadow-xl shadow-amber-100 flex flex-col justify-between h-40">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-amber-100 text-sm font-medium">Hadafka Beerta</p>
+                    <h3 class="text-3xl font-bold mt-1">100%</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-2xl">
+                    <i class="fas fa-bullseye text-xl text-white"></i>
+                </div>
+            </div>
+            <p class="text-xs text-amber-100 mt-4">Hufnaanta Shaqada</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Recent Activities -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                <h3 class="font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-history mr-2 text-emerald-500"></i>
+                    Howlaha dhowaan
+                </h3>
+                <a href="{{ url_for('activities.index') }}"
+                    class="text-sm text-emerald-600 font-medium hover:underline">Arag Dhammaan</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-gray-400 text-xs uppercase tracking-wider">
+                            <th class="px-6 py-4 font-semibold">Taariikhda</th>
+                            <th class="px-6 py-4 font-semibold">Hawsha</th>
+                            <th class="px-6 py-4 font-semibold">Beerta</th>
+                            <th class="px-6 py-4 font-semibold">Xaaladda</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for activity in recent_activities %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ activity.date.strftime('%d') }} {{
+                                activity.date.strftime('%b')|translate }}, {{ activity.date.strftime('%Y') }}</td>
+                            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ activity.activity_type.title() }}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ activity.farm.name }}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium 
+                                    {% if activity.status == 'done' %}bg-emerald-100 text-emerald-700
+                                    {% elif activity.status == 'in_progress' %}bg-blue-100 text-blue-700
+                                    {% else %}bg-amber-100 text-amber-700{% endif %}">
+                                    {{ activity.status|translate|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-10 text-center text-gray-400">Hawlo lama helin</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Upcoming Tasks -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                <h3 class="font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-calendar-day mr-2 text-blue-500"></i>
+                    Hawlaha soo socda
+                </h3>
+                <a href="{{ url_for('planning.index') }}" class="text-sm text-blue-600 font-medium hover:underline">Arag
+                    Dhammaan</a>
+            </div>
+            <div class="p-6 space-y-4">
+                {% for task in upcoming_tasks %}
+                <div
+                    class="flex items-center space-x-4 p-4 rounded-2xl border border-gray-50 hover:border-blue-100 hover:bg-blue-50/30 transition-all cursor-pointer">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex flex-col items-center justify-center">
+                        <span class="text-xs font-bold leading-none">{{ task.planned_date.strftime('%b')|translate
+                            }}</span>
+                        <span class="text-lg font-bold leading-none">{{ task.planned_date.strftime('%d') }}</span>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm font-bold text-gray-900">{{ task.title }}</h4>
+                        <p class="text-xs text-gray-500">{{ task.farm.name }} - {{ task.task_type }}</p>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider
+                            {% if task.priority == 'high' %}bg-red-100 text-red-600
+                            {% elif task.priority == 'medium' %}bg-amber-100 text-amber-600
+                            {% else %}bg-blue-100 text-blue-600{% endif %}">
+                            {{ task.priority|translate }}
+                        </span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="py-10 text-center text-gray-400">Hawlo soo socda ma jiraan</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

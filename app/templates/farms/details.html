@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-8 animate-fade-in">
+    <div class="flex items-center justify-between">
+        <div>
+            <nav class="flex text-sm text-gray-500 mb-2">
+                <a href="{{ url_for('farms.index') }}" class="hover:text-emerald-600">Beeraha</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-900 font-medium">{{ farm.name }}</span>
+            </nav>
+            <h1 class="text-3xl font-bold text-gray-900">{{ farm.name }}</h1>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{{ url_for('farms.edit_farm', id=farm.id) }}"
+                class="p-2.5 bg-white border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 shadow-sm transition-all">
+                <i class="fas fa-edit"></i>
+            </a>
+            <a href="{{ url_for('farms.add_field', farm_id=farm.id) }}" class="btn-primary">
+                <i class="fas fa-plus mr-2"></i> Qayb kudar
+            </a>
+        </div>
+    </div>
+
+    <!-- Farm Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Guud ahaan Qaybaha</p>
+            <p class="text-2xl font-bold text-gray-900">{{ farm.fields.count() }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Guud ahaan Hawlaha</p>
+            <p class="text-2xl font-bold text-gray-900">{{ farm.activities.count() }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Kharashka Bishan</p>
+            <p class="text-2xl font-bold text-amber-600">${{ "{:,.2f}".format(farm.expenses.filter(Expense.date >=
+                datetime.utcnow().replace(day=1)).with_entities(func.sum(Expense.total_cost)).scalar() or 0) }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Iibka Bishan</p>
+            <p class="text-2xl font-bold text-emerald-600">${{ "{:,.2f}".format(farm.sales.filter(Sale.date >=
+                datetime.utcnow().replace(day=1)).with_entities(func.sum(Sale.total_price)).scalar() or 0) }}</p>
+        </div>
+    </div>
+
+    <!-- Fields & Crops -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Fields List -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-800">Qaybaha</h3>
+                <a href="{{ url_for('farms.add_field', farm_id=farm.id) }}"
+                    class="text-emerald-600 text-xs font-bold hover:underline">Qayb kudar</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-gray-400 text-[10px] uppercase tracking-wider">
+                            <th class="px-6 py-4 font-semibold">Magaca Qaybta</th>
+                            <th class="px-6 py-4 font-semibold">Baaxadda</th>
+                            <th class="px-6 py-4 font-semibold">Ciidda</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for field in farm.fields %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-sm font-bold text-gray-900">{{ field.name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ field.size }} {{ field.unit }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ field.soil_type }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="px-6 py-10 text-center text-gray-400">Wax qaybo ah lama helin.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Farm Activities -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                <h3 class="font-bold text-gray-800">Hawlihii u dambeeyay</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                {% for activity in farm.activities.order_by(Activity.date.desc()).limit(5) %}
+                <div class="flex items-center space-x-4 p-4 rounded-2xl border border-gray-50">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-bold text-gray-900">{{ activity.activity_type.title() }}</p>
+                        <p class="text-xs text-gray-500">{{ activity.date.strftime('%B')|translate }} {{
+                            activity.date.strftime('%d') }}, {{ activity.date.strftime('%Y') }}</p>
+                    </div>
+                    <span
+                        class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase {{ 'bg-emerald-100 text-emerald-700' if activity.status == 'done' else 'bg-amber-100 text-amber-700' }}">
+                        {{ activity.status|translate }}
+                    </span>
+                </div>
+                {% else %}
+                <div class="text-center text-gray-400 py-10">Wax hawlo ah lama helin.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fixed inset-0 overflow-hidden flex items-center justify-center bg-[#0f172a]">
+    <!-- Animated Background Blobs -->
+    <div
+        class="absolute top-0 -left-4 w-72 h-72 bg-emerald-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob">
+    </div>
+    <div
+        class="absolute top-0 -right-4 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000">
+    </div>
+    <div
+        class="absolute -bottom-8 left-20 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000">
+    </div>
+
+    <div class="relative w-full max-w-lg px-6 py-12">
+        <div
+            class="glass-card-premium p-10 rounded-[2.5rem] border border-white/20 shadow-2xl backdrop-blur-2xl bg-white/10 animate-fade-in">
+            <div class="text-center mb-10">
+                <div
+                    class="inline-flex items-center justify-center w-20 h-20 bg-emerald-600 rounded-3xl shadow-xl shadow-emerald-900/40 transform -rotate-6 mb-6 transition-transform hover:rotate-0 duration-500">
+                    <i class="fas fa-leaf text-white text-3xl"></i>
+                </div>
+                <h1 class="text-4xl font-extrabold text-white tracking-tight leading-none mb-4">
+                    Kusoo Dhawaaw
+                </h1>
+                <p class="text-emerald-100/70 font-medium text-lg">
+                    Maamulka Beerta Daru-al-falaax
+                </p>
+            </div>
+
+            <form action="" method="post" class="space-y-6" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="space-y-5">
+                    <div class="relative group">
+                        <label
+                            class="block text-xs font-bold text-emerald-100/50 uppercase tracking-widest mb-2 px-1">Magaca</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i
+                                    class="fas fa-user text-emerald-100/30 group-focus-within:text-emerald-400 transition-colors"></i>
+                            </div>
+                            {{ form.username(class="block w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10
+                            rounded-2xl text-white placeholder-emerald-100/20 focus:outline-none focus:ring-2
+                            focus:ring-emerald-500/50 focus:bg-white/10 transition-all", placeholder="Gali magacaaga")
+                            }}
+                        </div>
+                        {% for error in form.username.errors %}
+                        <p class="mt-2 text-sm text-red-400 font-medium px-1">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="relative group">
+                        <label
+                            class="block text-xs font-bold text-emerald-100/50 uppercase tracking-widest mb-2 px-1">Sirta</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i
+                                    class="fas fa-lock text-emerald-100/30 group-focus-within:text-emerald-400 transition-colors"></i>
+                            </div>
+                            {{ form.password(class="block w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10
+                            rounded-2xl text-white placeholder-emerald-100/20 focus:outline-none focus:ring-2
+                            focus:ring-emerald-500/50 focus:bg-white/10 transition-all", placeholder="Gali sirtaada") }}
+                        </div>
+                        {% for error in form.password.errors %}
+                        <p class="mt-2 text-sm text-red-400 font-medium px-1">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between px-1">
+                    <label class="flex items-center group cursor-pointer">
+                        {{ form.remember_me(class="w-5 h-5 rounded-lg border-white/20 bg-white/5 text-emerald-600
+                        focus:ring-emerald-500/50 focus:ring-offset-0 transition-all cursor-pointer") }}
+                        <span class="ml-3 text-sm text-emerald-100/70 group-hover:text-white transition-colors">Isii
+                            xasuuso</span>
+                    </label>
+                    <a href="#"
+                        class="text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">Ma
+                        ilowday sirta?</a>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit"
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-5 rounded-2xl shadow-xl shadow-emerald-900/40 transform active:scale-[0.98] transition-all duration-200 uppercase tracking-widest text-sm">
+                        Gali
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-10 text-center">
+                <p class="text-emerald-100/40 text-sm">
+                    Waxaa suguya <strong>Xog sir ah</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

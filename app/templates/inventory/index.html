@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Kaydka</h1>
+            <p class="text-sm text-gray-500">Maamul iniinyaha, bacriminta, shidaalka, iyo qalabka kale.</p>
+        </div>
+        <a href="{{ url_for('inventory.add') }}" class="btn-primary flex items-center justify-center">
+            <i class="fas fa-plus mr-2"></i>
+            Shay kudar
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for item in items %}
+        <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 rounded-2xl 
+                    {% if item.category == 'seeds' %}bg-emerald-50 text-emerald-600
+                    {% elif item.category == 'fertilizer' %}bg-amber-50 text-amber-600
+                    {% else %}bg-blue-50 text-blue-600{% endif %}">
+                    <i class="fas 
+                        {% if item.category == 'seeds' %}fa-seedling
+                        {% elif item.category == 'fertilizer' %}fa-archive
+                        {% else %}fa-box{% endif %}"></i>
+                </div>
+                <span class="text-xs font-bold px-2 py-1 bg-gray-100 text-gray-500 rounded-lg capitalize">{{
+                    item.category|translate }}</span>
+            </div>
+            <h3 class="font-bold text-gray-800">{{ item.name }}</h3>
+            <p class="text-3xl font-bold mt-2 text-gray-900">{{ item.qty_on_hand }} <span
+                    class="text-sm font-medium text-gray-400">{{ item.unit }}</span></p>
+
+            {% if item.qty_on_hand <= item.reorder_level %} <div
+                class="mt-4 flex items-center text-red-500 text-xs font-bold">
+                <i class="fas fa-exclamation-triangle mr-1"></i> Kaydku waa yaryahay
+        </div>
+        {% endif %}
+
+        <div class="mt-4 pt-4 border-t border-gray-50 flex justify-between items-center">
+            <a href="{{ url_for('inventory.details', id=item.id) }}"
+                class="text-sm text-emerald-600 font-bold hover:underline">Arag Diiwaanka</a>
+            <div class="flex space-x-2">
+                <a href="{{ url_for('inventory.edit', id=item.id) }}"
+                    class="text-blue-500 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form action="{{ url_for('inventory.delete', id=item.id) }}" method="POST"
+                    onsubmit="return confirm('Ma hubtaa inaad tirtirto sheygan?');" class="inline">
+                    <button type="submit" class="text-red-500 hover:text-red-600 transition-colors">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+</div>
+{% endblock %}

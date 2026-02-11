@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Iibka</h1>
+            <p class="text-sm text-gray-500">Diiwaangeli dhammaan dakhliga ka soo xarooda iibka dalagga iyo alaabada
+                kale.</p>
+        </div>
+        <a href="{{ url_for('sales.add') }}" class="btn-primary flex items-center justify-center">
+            <i class="fas fa-plus mr-2"></i>
+            Iib kudar
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-gray-50/50 text-gray-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                        <th class="px-6 py-4 font-semibold">Taariikhda</th>
+                        <th class="px-6 py-4 font-semibold">Alaabta</th>
+                        <th class="px-6 py-4 font-semibold">Cadadka</th>
+                        <th class="px-6 py-4 font-semibold">Qiimaha halkii xabo</th>
+                        <th class="px-6 py-4 font-semibold">Warta Guud</th>
+                        <th class="px-6 py-4 font-semibold">Macmiilka</th>
+                        <th class="px-6 py-4 font-semibold">Wax ka beddel</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for sale in sales %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ sale.date.strftime('%d') }} {{
+                            sale.date.strftime('%b')|translate }}, {{ sale.date.strftime('%Y') }}</td>
+                        <td class="px-6 py-4 text-sm font-bold text-gray-900">{{ sale.product_name }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ sale.quantity }} {{ sale.unit }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${{ "{:,.2f}".format(sale.unit_price) }}</td>
+                        <td class="px-6 py-4 text-sm font-bold text-emerald-600">${{ "{:,.2f}".format(sale.total_price)
+                            }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ sale.customer_name or '-' }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            <div class="flex space-x-2">
+                                <a href="{{ url_for('sales.edit', id=sale.id) }}"
+                                    class="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('sales.delete', id=sale.id) }}" method="POST"
+                                    onsubmit="return confirm('Ma hubtaa inaad tirtirto iibkan?');" class="inline">
+                                    <button type="submit"
+                                        class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-gray-400"> Wax iib ah lama diiwaangelin.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

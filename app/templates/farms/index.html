@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-6">
+    <h1 class="text-2xl font-bold">Beeraha</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for farm in farms %}
+        <div class="glass-card p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
+            <h3 class="text-xl font-bold text-gray-800">{{ farm.name }}</h3>
+            <p class="text-sm text-gray-500 mt-1"><i class="fas fa-map-marker-alt mr-2 text-emerald-500"></i>{{
+                farm.location }}</p>
+            <div class="mt-4 pt-4 border-t border-gray-50 flex justify-between items-center">
+                <span class="text-xs font-semibold px-2 py-1 bg-emerald-100 text-emerald-700 rounded-lg">
+                    {{ farm.fields.count() }} Boos
+                </span>
+                <a href="{{ url_for('farms.details', id=farm.id) }}"
+                    class="text-emerald-600 font-bold text-sm hover:underline">Faahfaahin</a>
+                <div class="flex space-x-2">
+                    {% if current_user.role in ['admin', 'manager'] %}
+                    <a href="{{ url_for('farms.edit_farm', id=farm.id) }}"
+                        class="text-blue-500 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="{{ url_for('farms.delete_farm', id=farm.id) }}" method="POST"
+                        onsubmit="return confirm('Ma hubtaa inaad tirtirto beertan?');" class="inline">
+                        <button type="submit" class="text-red-500 hover:text-red-600 transition-colors">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% if current_user.role in ['admin', 'manager'] %}
+        <a href="{{ url_for('farms.add_farm') }}"
+            class="border-2 border-dashed border-gray-200 rounded-3xl p-6 flex flex-col items-center justify-center text-gray-400 hover:border-emerald-300 hover:text-emerald-500 transition-all">
+            <i class="fas fa-plus-circle text-3xl mb-2"></i>
+            <span class="font-bold">Kudar Beer Cusub</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-8 animate-fade-in" x-data="{ showWorkerModal: false }">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <nav class="flex text-sm text-gray-500 mb-2">
+                <a href="{{ url_for('activities.index') }}" class="hover:text-emerald-600">Hawlaha</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-900 font-medium">Faahfaahinta</span>
+            </nav>
+            <h1 class="text-3xl font-bold text-gray-900">{{ activity.activity_type.title() }}</h1>
+        </div>
+        <div class="flex space-x-3">
+            <form action="{{ url_for('activities.update_status', id=activity.id) }}" method="post"
+                class="flex items-center space-x-2">
+                <select name="status" class="input-field py-2" onchange="this.form.submit()">
+                    <option value="pending" {% if activity.status=='pending' %}selected{% endif %}>{{
+                        'pending'|translate }}
+                    </option>
+                    <option value="in_progress" {% if activity.status=='in_progress' %}selected{% endif %}>{{
+                        'in_progress'|translate }}
+                    </option>
+                    <option value="done" {% if activity.status=='done' %}selected{% endif %}>{{ 'done'|translate }}
+                    </option>
+                </select>
+            </form>
+            <button @click="showWorkerModal = true" class="btn-primary">
+                <i class="fas fa-user-plus mr-2"></i> Xilsaar Shaqaale
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Info -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                <h3 class="text-lg font-bold text-gray-800 mb-6 border-b pb-4 flex items-center">
+                    <i class="fas fa-info-circle mr-2 text-emerald-500"></i>
+                    Macluumaadka Guud
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Farm / Beeraha</p>
+                        <p class="text-gray-900 font-medium">{{ activity.farm.name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Field / Goobta</p>
+                        <p class="text-gray-900 font-medium">{{ activity.field.name if activity.field else 'N/A' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Date / Taariikhda</p>
+                        <p class="text-gray-900 font-medium">{{ activity.date.strftime('%d') }} {{
+                            activity.date.strftime('%B')|translate }}, {{ activity.date.strftime('%Y') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Time / Waqtiga</p>
+                        <p class="text-gray-900 font-medium">
+                            {{ activity.start_time.strftime('%H:%M') if activity.start_time else '--' }} -
+                            {{ activity.end_time.strftime('%H:%M') if activity.end_time else '--' }}
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-50">
+                    <p class="text-xs font-bold text-gray-400 uppercase mb-1">Faahfaahinta</p>
+                    <p class="text-gray-700">{{ activity.description or 'Wax faahfaahin ah lama bixin.' }}</p>
+                </div>
+            </div>
+
+            <!-- Assigned Workers -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
+                    <h3 class="font-bold text-gray-800">Shaqaalaha loo qorsheeyay</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-gray-400 text-xs uppercase tracking-wider">
+                                <th class="px-6 py-4 font-semibold">Shaqaalaha</th>
+                                <th class="px-6 py-4 font-semibold">Nooca Mushaarka</th>
+                                <th class="px-6 py-4 font-semibold">Cadadka</th>
+                                <th class="px-6 py-4 font-semibold">Faallooyin</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            {% for worker in workers %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold">
+                                            {{ worker.user.username[0].upper() }}
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-gray-900">{{ worker.user.full_name }}</p>
+                                            <p class="text-xs text-gray-500">{{ worker.user.role }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ worker.wage_type|translate }}</td>
+                                <td class="px-6 py-4 text-sm font-bold text-gray-900">${{
+                                    "{:,.2f}".format(worker.wage_amount) if worker.wage_amount else '0.00' }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-500">{{ worker.notes or '-' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="px-6 py-10 text-center text-gray-400">Wax shaqaale ah looma
+                                    xilsaarin hawshan.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar / History -->
+        <div class="space-y-8">
+            <div class="bg-emerald-600 rounded-3xl p-6 text-white shadow-xl shadow-emerald-100">
+                <h4 class="font-bold mb-4 flex items-center">
+                    <i class="fas fa-chart-pie mr-2"></i>
+                    Xogta Kooban
+                </h4>
+                <div class="space-y-4">
+                    <div class="bg-white/10 p-4 rounded-2xl">
+                        <p class="text-xs text-emerald-100">Warta Shaqaalaha</p>
+                        <p class="text-2xl font-bold">{{ workers|length }}</p>
+                    </div>
+                    <div class="bg-white/10 p-4 rounded-2xl">
+                        <p class="text-xs text-emerald-100">Waxaa sameeyay</p>
+                        <p class="text-sm font-bold">{{ activity.creator.full_name }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Worker Assignment Modal -->
+    <div x-show="showWorkerModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+        x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+
+        <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl"
+            @click.away="showWorkerModal = false">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                <h3 class="font-bold text-gray-800">Xilsaar Shaqaale</h3>
+                <button @click="showWorkerModal = false" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form action="{{ url_for('activities.assign_worker', id=activity.id) }}" method="post"
+                class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Dooro Shaqaalaha</label>
+                    <select name="user_id" class="input-field" required>
+                        <option value="">Dooro shaqaalaha...</option>
+                        {% for user in all_users %}
+                        <option value="{{ user.id }}">{{ user.full_name }} ({{ user.role }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nooca Mushaarka</label>
+                        <select name="wage_type" class="input-field">
+                            <option value="daily">{{ 'daily'|translate }}</option>
+                            <option value="hourly">{{ 'hourly'|translate }}</option>
+                            <option value="fixed">{{ 'fixed'|translate }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Cadadka Mushaarka ($)</label>
+                        <input type="number" name="wage_amount" step="0.01" class="input-field" value="0.00">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Faallooyin</label>
+                    <textarea name="notes" class="input-field" rows="2"></textarea>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="btn-primary w-full">Xaqiiji Hirgelinta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

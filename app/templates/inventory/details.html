@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-8 animate-fade-in" x-data="{ showTxnModal: false }">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <nav class="flex text-sm text-gray-500 mb-2">
+                <a href="{{ url_for('inventory.index') }}" class="hover:text-emerald-600">Kaydka</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-900 font-medium">{{ item.name }}</span>
+            </nav>
+            <h1 class="text-3xl font-bold text-gray-900">{{ item.name }}</h1>
+        </div>
+        <button @click="showTxnModal = true" class="btn-primary">
+            <i class="fas fa-exchange-alt mr-2"></i> Diwaangeli Dhaqdhaqaaqa
+        </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+            <p class="text-xs font-bold text-gray-400 uppercase mb-1">Cadadka Kaydka</p>
+            <h3 class="text-3xl font-bold text-gray-900">{{ item.qty_on_hand }} <span
+                    class="text-sm font-medium text-gray-400">{{ item.unit }}</span></h3>
+        </div>
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+            <p class="text-xs font-bold text-gray-400 uppercase mb-1">Heerka Digniinta</p>
+            <h3 class="text-3xl font-bold text-amber-600">{{ item.reorder_level }} <span
+                    class="text-sm font-medium text-gray-400">{{ item.unit }}</span></h3>
+        </div>
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+            <p class="text-xs font-bold text-gray-400 uppercase mb-1">Beerta</p>
+            <h3 class="text-xl font-bold text-gray-800">{{ item.farm.name }}</h3>
+        </div>
+    </div>
+
+    <!-- Transaction Ledger -->
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+            <h3 class="font-bold text-gray-800">Transaction Ledger / Dhaqdhaqaaqa Kaydka</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-gray-400 text-xs uppercase tracking-wider">
+                        <th class="px-6 py-4 font-semibold">Taariikhda</th>
+                        <th class="px-6 py-4 font-semibold">Nooca</th>
+                        <th class="px-6 py-4 font-semibold">Cadadka</th>
+                        <th class="px-6 py-4 font-semibold">Tixraac / Faallooyin</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for txn in transactions %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ txn.date.strftime('%d') }} {{
+                            txn.date.strftime('%b')|translate }}, {{ txn.date.strftime('%Y') }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider
+                                {% if txn.txn_type == 'in' %}bg-emerald-100 text-emerald-700
+                                {% elif txn.txn_type == 'out' %}bg-red-100 text-red-700
+                                {% else %}bg-blue-100 text-blue-700{% endif %}">
+                                {{ txn.txn_type|translate }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm font-bold text-gray-900">
+                            {% if txn.txn_type == 'in' %}+{% elif txn.txn_type == 'out' %}-{% endif %}{{ txn.quantity }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-800 font-medium">{{ txn.reference or '-' }}</p>
+                            <p class="text-xs text-gray-400">{{ txn.notes or '' }}</p>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-10 text-center text-gray-400">Weli wax dhaqdhaqaaq ah lama
+                            diwaangelin.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Movement Modal -->
+    <div x-show="showTxnModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+        x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+
+        <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl" @click.away="showTxnModal = false">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                <h3 class="font-bold text-gray-800">Diiwaangeli Dhaqdhaqaaqa Kaydka</h3>
+                <button @click="showTxnModal = false" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form action="{{ url_for('inventory.details', id=item.id) }}" method="post" class="p-6 space-y-4">
+                {{ form.hidden_tag() }}
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nooca</label>
+                    {{ form.txn_type(class="input-field") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Cadadka ({{ item.unit }})</label>
+                    {{ form.quantity(class="input-field", type="number", step="0.01") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Tixraaca</label>
+                    {{ form.reference(class="input-field", placeholder="tusaale. Dalabka #") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Faallooyin</label>
+                    {{ form.notes(class="input-field", rows="2") }}
+                </div>
+                <div class="pt-4">
+                    <button type="submit" class="btn-primary w-full">Keydi Dhaqdhaqaaqa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

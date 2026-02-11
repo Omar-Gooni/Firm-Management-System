@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Kharashka</h1>
+            <p class="text-sm text-gray-500">La soco dhammaan kharashyada howlaha beertaada.</p>
+        </div>
+        <a href="{{ url_for('expenses.add') }}" class="btn-primary flex items-center justify-center">
+            <i class="fas fa-plus mr-2"></i>
+            Kharash kudar
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-gray-50/50 text-gray-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                        <th class="px-6 py-4 font-semibold">Taariikhda</th>
+                        <th class="px-6 py-4 font-semibold">Qaybta</th>
+                        <th class="px-6 py-4 font-semibold">Alaabta</th>
+                        <th class="px-6 py-4 font-semibold">Beerta</th>
+                        <th class="px-6 py-4 font-semibold">Warta Guud</th>
+                        <th class="px-6 py-4 font-semibold">Wax ka beddel</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for expense in expenses %}
+                    <tr class="hover:bg-gray-50/80 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-600 font-medium">{{ expense.date.strftime('%d') }} {{
+                            expense.date.strftime('%b')|translate }}, {{ expense.date.strftime('%Y') }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span
+                                class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600">
+                                {{ expense.category|translate }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">{{ expense.item }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ expense.farm.name }}</td>
+                        <td class="px-6 py-4 text-sm font-bold text-gray-900">${{ "{:,.2f}".format(expense.total_cost)
+                            }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            <div class="flex space-x-2">
+                                <a href="{{ url_for('expenses.edit', id=expense.id) }}"
+                                    class="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('expenses.delete', id=expense.id) }}" method="POST"
+                                    onsubmit="return confirm('Ma hubtaa inaad tirtirto kharashkan?');" class="inline">
+                                    <button type="submit"
+                                        class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-400">
+                            <i class="fas fa-receipt text-4xl mb-3 block opacity-20"></i>
+                            Kharash lama helin
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

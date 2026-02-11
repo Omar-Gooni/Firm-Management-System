@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Dalagga</h1>
+            <p class="text-sm text-gray-500">Maamul noocyada iyo xilliyada abuurkaaga.</p>
+        </div>
+        <a href="{{ url_for('crops.add') }}" class="btn-primary flex items-center justify-center">
+            <i class="fas fa-plus mr-2"></i>
+            Dalag kudar
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for crop in crops %}
+        <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all">
+            <div
+                class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-4 text-xl">
+                <i class="fas fa-seedling"></i>
+            </div>
+            <h3 class="font-bold text-lg text-gray-800">{{ crop.name }}</h3>
+            <p class="text-sm text-gray-500 mt-1">{{ crop.variety|translate if crop.variety else 'Nooc caadi ah' }}</p>
+
+            <div class="mt-4 flex items-center space-x-2">
+                <span class="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold uppercase rounded-lg">
+                    Xilliga: {{ crop.season|translate if crop.season else 'Dhammaan' }}
+                </span>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-gray-50 flex justify-between items-center">
+                <span class="text-xs text-gray-400">{{ crop.field_crops.count() }} Beeris</span>
+                <div class="flex space-x-2">
+                    <a href="{{ url_for('crops.edit', id=crop.id) }}"
+                        class="text-blue-500 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="{{ url_for('crops.delete', id=crop.id) }}" method="POST"
+                        onsubmit="return confirm('Ma hubtaa inaad tirtirto dalaggan?');" class="inline">
+                        <button type="submit" class="text-red-500 hover:text-red-600 transition-colors">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

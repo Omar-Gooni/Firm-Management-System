@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Hawlaha</h1>
+            <p class="text-sm text-gray-500">Diiwaangeli oo la soco howlaha beerta ee maalinlaha ah.</p>
+        </div>
+        <a href="{{ url_for('activities.add') }}" class="btn-primary flex items-center justify-center">
+            <i class="fas fa-plus mr-2"></i>
+            Hawl kudar
+        </a>
+    </div>
+
+    <!-- Filters/Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-blue-50 border border-blue-100 p-4 rounded-2xl flex items-center space-x-4">
+            <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-white text-xl">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-blue-600 uppercase">Gacanta ayaa lagu hayaa</p>
+                <h4 class="text-xl font-bold text-blue-900">{{ activities|selectattr('status', 'equalto',
+                    'in_progress')|list|length }}</h4>
+            </div>
+        </div>
+        <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl flex items-center space-x-4">
+            <div class="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center text-white text-xl">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-amber-600 uppercase">Waa dhimanyihiin</p>
+                <h4 class="text-xl font-bold text-amber-900">{{ activities|selectattr('status', 'equalto',
+                    'pending')|list|length }}</h4>
+            </div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl flex items-center space-x-4">
+            <div class="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center text-white text-xl">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-emerald-600 uppercase">Way dhammaadeen</p>
+                <h4 class="text-xl font-bold text-emerald-900">{{ activities|selectattr('status', 'equalto',
+                    'done')|list|length }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-gray-50/50 text-gray-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                        <th class="px-6 py-4 font-semibold">Taariikhda</th>
+                        <th class="px-6 py-4 font-semibold">Nooca</th>
+                        <th class="px-6 py-4 font-semibold">Beerta / Booska</th>
+                        <th class="px-6 py-4 font-semibold">Shaqaalaha</th>
+                        <th class="px-6 py-4 font-semibold">Xaaladda</th>
+                        <th class="px-6 py-4 font-semibold">Wax ka beddel</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for activity in activities %}
+                    <tr class="hover:bg-gray-50/80 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ activity.date.strftime('%d') }} {{
+                            activity.date.strftime('%b')|translate }}, {{ activity.date.strftime('%Y') }}</td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm font-bold text-gray-900">{{ activity.activity_type.title() }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm font-medium text-gray-800">{{ activity.farm.name }}</p>
+                            {% if activity.field %}
+                            <p class="text-xs text-gray-400">{{ activity.field.name }}</p>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex -space-x-2">
+                                {% for aw in activity.workers %}
+                                <div class="w-7 h-7 rounded-full bg-emerald-100 border-2 border-white flex items-center justify-center text-[10px] font-bold text-emerald-600"
+                                    title="{{ aw.user.full_name }}">
+                                    {{ aw.user.username[0].upper() }}
+                                </div>
+                                {% endfor %}
+                                {% if not activity.workers %}
+                                <span class="text-xs text-gray-400">Majiraan</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider
+                                {% if activity.status == 'done' %}bg-emerald-100 text-emerald-700
+                                {% elif activity.status == 'in_progress' %}bg-blue-100 text-blue-700
+                                {% else %}bg-amber-100 text-amber-700{% endif %}">
+                                {{ activity.status|translate }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm">
+                            <div class="flex items-center space-x-3">
+                                <a href="{{ url_for('activities.details', id=activity.id) }}"
+                                    class="text-emerald-600 font-bold hover:underline">Faahfaahin</a>
+                                <a href="{{ url_for('activities.edit', id=activity.id) }}"
+                                    class="text-blue-500 hover:text-blue-600 transition-colors">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('activities.delete', id=activity.id) }}" method="POST"
+                                    onsubmit="return confirm('Ma hubtaa inaad tirtirto hawshan?');" class="inline">
+                                    <button type="submit" class="text-red-500 hover:text-red-600 transition-colors">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-400"> Wax hawlo ah lama diiwaangelin.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

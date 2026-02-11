@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-8 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Warbixinada</h1>
+            <p class="text-sm text-gray-500">Falanqee waxqabadka maaliyadeed ee beertaada.</p>
+        </div>
+        <button onclick="window.print()"
+            class="btn-primary bg-slate-800 hover:bg-slate-900 flex items-center justify-center">
+            <i class="fas fa-print mr-2"></i> Daabac Warbixinta
+        </button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Beeraha</label>
+                <select name="farm_id" class="input-field py-2">
+                    <option value="">Dhammaan Beeraha</option>
+                    {% for f in farms %}
+                    <option value="{{ f.id }}" {% if farm_id==f.id %}selected{% endif %}>{{ f.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Ka</label>
+                <input type="date" name="from_date" value="{{ from_date }}" class="input-field py-2">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Ilaa</label>
+                <input type="date" name="to_date" value="{{ to_date }}" class="input-field py-2">
+            </div>
+            <button type="submit" class="btn-primary py-2 text-sm">
+                Sifee
+            </button>
+        </form>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm text-center">
+            <p class="text-xs font-bold text-gray-400 uppercase mb-2">Iibka Guud</p>
+            <h3 class="text-4xl font-extrabold text-emerald-600">${{ "{:,.2f}".format(total_sales) }}</h3>
+        </div>
+        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm text-center">
+            <p class="text-xs font-bold text-gray-400 uppercase mb-2">Kharashka Guud</p>
+            <h3 class="text-4xl font-extrabold text-amber-500">${{ "{:,.2f}".format(total_expenses) }}</h3>
+        </div>
+        <div
+            class="bg-white p-8 rounded-3xl border-2 {% if net_profit >= 0 %}border-emerald-100 bg-emerald-50/30{% else %}border-red-100 bg-red-50/30{% endif %} shadow-sm text-center">
+            <p class="text-xs font-bold text-gray-400 uppercase mb-2">Faa'idada Nadiifka ah</p>
+            <h3
+                class="text-4xl font-extrabold {% if net_profit >= 0 %}text-emerald-700{% else %}text-red-700{% endif %}">
+                ${{ "{:,.2f}".format(net_profit) }}
+            </h3>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Expenses Table -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                <h3 class="font-bold text-gray-800">Faahfaahinta Kharashka</h3>
+            </div>
+            <div class="overflow-x-auto max-h-[400px] overflow-y-auto">
+                <table class="w-full text-left">
+                    <thead class="sticky top-0 bg-white">
+                        <tr class="text-gray-400 text-[10px] uppercase tracking-wider border-b">
+                            <th class="px-6 py-4 font-semibold">Taariikhda</th>
+                            <th class="px-6 py-4 font-semibold">Qaybta</th>
+                            <th class="px-6 py-4 font-semibold text-right">Cadadka</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for exp in expenses %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-xs text-gray-600">{{ exp.date.strftime('%d') }} {{
+                                exp.date.strftime('%b')|translate }}, {{ exp.date.strftime('%y') }}</td>
+                            <td
+                                class="px-6 py-4 text-xs font-bold text-gray-900 border-l-4 
+                                {% if exp.category == 'labor' %}border-blue-400{% elif exp.category == 'seeds' %}border-emerald-400{% else %}border-amber-400{% endif %}">
+                                {{ exp.category|translate|title }}
+                            </td>
+                            <td class="px-6 py-4 text-xs font-bold text-gray-900 text-right">${{
+                                "{:,.2f}".format(exp.total_cost) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sales Table -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                <h3 class="font-bold text-gray-800">Faahfaahinta Iibka</h3>
+            </div>
+            <div class="overflow-x-auto max-h-[400px] overflow-y-auto">
+                <table class="w-full text-left">
+                    <thead class="sticky top-0 bg-white">
+                        <tr class="text-gray-400 text-[10px] uppercase tracking-wider border-b">
+                            <th class="px-6 py-4 font-semibold">Taariikhda</th>
+                            <th class="px-6 py-4 font-semibold">Alaabta</th>
+                            <th class="px-6 py-4 font-semibold text-right">Cadadka</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for sale in sales %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-xs text-gray-600">{{ sale.date.strftime('%d') }} {{
+                                sale.date.strftime('%b')|translate }}, {{ sale.date.strftime('%y') }}</td>
+                            <td class="px-6 py-4 text-xs font-bold text-gray-900 border-l-4 border-emerald-500">
+                                {{ sale.product_name }}
+                            </td>
+                            <td class="px-6 py-4 text-xs font-bold text-gray-900 text-right">${{
+                                "{:,.2f}".format(sale.total_price) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+
+        header,
+        aside,
+        .btn-primary,
+        form {
+            display: none !important;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .bg-white {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .grid {
+            display: block !important;
+        }
+
+        .md\:grid-cols-3 {
+            display: flex !important;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+        }
+
+        .rounded-3xl {
+            border-radius: 0 !important;
+        }
+    }
+</style>
+{% endblock %}

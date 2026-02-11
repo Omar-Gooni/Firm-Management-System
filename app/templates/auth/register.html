@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto animate-fade-in">
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">Diiwaangeli Qof Cusub</h1>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-xl shadow-gray-100 border border-gray-100 overflow-hidden">
+        <form action="" method="post" class="p-8 space-y-6">
+            {{ form.hidden_tag() }}
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">{{ form.username.label }}</label>
+                    {{ form.username(class="input-field") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">{{ form.email.label }}</label>
+                    {{ form.email(class="input-field") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">{{ form.full_name.label }}</label>
+                    {{ form.full_name(class="input-field") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">{{ form.phone.label }}</label>
+                    {{ form.phone(class="input-field") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">{{ form.role.label }}</label>
+                    {{ form.role(class="input-field") }}
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ form.password.label }}</label>
+                        {{ form.password(class="input-field") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ form.password2.label }}</label>
+                        {{ form.password2(class="input-field") }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-gray-50 flex justify-end">
+                {{ form.submit(class="btn-primary w-full") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
